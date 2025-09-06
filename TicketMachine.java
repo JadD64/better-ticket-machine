@@ -17,6 +17,8 @@ public class TicketMachine
     private int balance;
     // The total amount of money collected by this machine.
     private int total;
+    private int discountedPrice;
+    private boolean discountActive;
 
     /**
      * Create a machine that issues tickets of the given price.
@@ -26,6 +28,8 @@ public class TicketMachine
         price = cost;
         balance = 0;
         total = 0;
+        discountActive = false;
+        discountedPrice = 0;
     }
 
     /**
@@ -50,11 +54,11 @@ public class TicketMachine
      */
     public void insertMoney(int amount)
     {
-        if(amount > 0) {
-            balance = balance + amount;
+        if(amount <= 0) {
+            System.out.println("Use a positive amount rather than: " + amount);
         }
         else {
-            System.out.println("Use a positive amount rather than: " + amount);
+            balance = balance + amount;
         }
     }
 
@@ -63,9 +67,9 @@ public class TicketMachine
      * reduce the current balance by the ticket price. Print
      * an error message if more money is required.
      */
-    public void printTicket()
-    {
-        if(balance >= price) {
+    public void printTicket(){
+        int amountLeftToPay = price - balance;
+        if(amountLeftToPay <= 0) {
             // Simulate the printing of a ticket.
             System.out.println("##################");
             System.out.println("# The BlueJ Line");
@@ -78,10 +82,13 @@ public class TicketMachine
             total = total + price;
             // Reduce the balance by the price.
             balance = balance - price;
+            
+            if (discountActive) {
+                discountActive = false;
+            }
         }
         else {
-            System.out.printf("You must insert at least %d more cents.%n",
-                              price - balance);
+            System.out.println("You must insert at least: " + (price - balance) + " more cents.");
         }
     }
 
@@ -95,5 +102,21 @@ public class TicketMachine
         amountToRefund = balance;
         balance = 0;
         return amountToRefund;
+    }
+    public void affordable(int budget){
+        if (price > budget) {
+            System.out.println("Too expensive. Your budget is: " + budget + " cents.");
+        } else {
+            System.out.println("Just right");
+        }
+    }
+    public int emptyMachine() {
+        int amountEmptied = total;
+        total = 0;
+        return amountEmptied;
+    }
+    public void activateDiscount(){
+        discountedPrice = price / 2;
+        discountActive = true;
     }
 }
